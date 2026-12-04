@@ -11,18 +11,6 @@ import requests
 
 GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwin4yzVFoqIoXwBUFE1Oh4jYh-YS7hJen1nsrEQzlEQ-XioPwsJRLtk9RDVInk_SirCw/exec"
 
-payload = {
-        "name": name,
-        "qualification": qualification,
-        "phone": phone,
-        "department": department,
-        "score": score
-    }
-    try:
-        requests.post(GOOGLE_SHEET_URL, json=payload, timeout=5)
-    except Exception as e:
-        print("Google Sheet Error:", e)
-
 from urllib.parse import quote
 from datetime import datetime
 from functools import wraps
@@ -33,10 +21,8 @@ from flask import (Flask, Response, abort, redirect, render_template,
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
-# Set SECRET_KEY in the environment for production. The fallback only keeps local dev working.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
-# Admin login (HTTP Basic). Set ADMIN_PASSWORD in the environment for real use.
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "christmas123")
 
@@ -49,10 +35,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=IS_PROD,
 )
 
-# Public address of the hosted site, e.g. https://yourname.pythonanywhere.com
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
-
-# New database file so old Diwali leads are not mixed with Christmas leads.
 DB = os.path.join(BASE_DIR, "christmas_campaign.db")
 
 DEPARTMENTS = [
@@ -62,7 +45,6 @@ DEPARTMENTS = [
     "Building Management System",
 ]
 
-# Score -> offer (fixed). Anything not listed (0 or 1 marks) gets the free workshop.
 OFFER_RULES = {
     5: "20% OFF",
     4: "15% OFF",
@@ -71,14 +53,12 @@ OFFER_RULES = {
 }
 FREE_WORKSHOP = "FREE WORKSHOP"
 
-# Lucky draw details shown on the final page.
 GIFT_VALUE = "\u20b93000"
 DRAW_DATE = "30th December"
 
-QUIZ_SECONDS = 60      # total time allowed for the whole quiz
-GRACE_SECONDS = 2      # allowance for network delay on the last submit
+QUIZ_SECONDS = 60
+GRACE_SECONDS = 2
 
-# "answer" is the zero-based index of the correct option.
 QUESTIONS = [
     {"id": 1, "question": "Which of these is an input device?",
      "options": ["Monitor", "Keyboard", "Speaker", "Printer"], "answer": 1},
@@ -121,7 +101,6 @@ def init_db():
     conn.close()
 
 
-# Runs on import, so it also works with `flask run` and gunicorn (not only `python app.py`).
 init_db()
 
 
@@ -139,7 +118,7 @@ def time_left():
     started = session.get("started_at")
     if started is None:
         return float(QUIZ_SECONDS)
-    return started + QUIZ_SECONDS - time.time()   # can go negative once time is up
+    return started + QUIZ_SECONDS - time.time()
 
 
 def finish_quiz(timed_out=False):
@@ -149,7 +128,6 @@ def finish_quiz(timed_out=False):
 
 
 def csv_safe(value):
-    """Stop spreadsheet formula injection (cells starting with = + - @)."""
     text = "" if value is None else str(value)
     return "'" + text if text[:1] in ("=", "+", "-", "@") else text
 
@@ -185,8 +163,6 @@ def start():
     session["name"] = name
     session["qualification"] = qualification
 
-    # Store only ids + shuffled option positions. Correct answers stay on the server,
-    # because Flask's session cookie is signed but NOT encrypted (users can read it).
     ids = [q["id"] for q in QUESTIONS]
     random.shuffle(ids)
     order = []
@@ -211,7 +187,6 @@ def quiz():
     if index >= len(order):
         return redirect(url_for("tree"))
 
-    # Clock starts when the first question is shown; refresh won't reset it.
     if "started_at" not in session:
         session["started_at"] = time.time()
 
@@ -223,7 +198,6 @@ def quiz():
     question = QUESTIONS_BY_ID[current["id"]]
 
     if request.method == "POST":
-        # Ignore stale/duplicate submits (back button, double tap).
         if request.form.get("qid", type=int) == current["id"]:
             selected = request.form.get("answer", type=int)
             if selected == question["answer"]:
@@ -247,7 +221,6 @@ def quiz():
 
 @app.route("/quiz/timeup")
 def quiz_timeup():
-    """The browser sends people here when its countdown reaches 0."""
     if not session.get("order"):
         return redirect(url_for("index"))
     if quiz_finished():
@@ -271,7 +244,7 @@ def tree():
 def phone():
     if not quiz_finished():
         return redirect(url_for("index"))
-    if "token" in session:  # already submitted, don't create a duplicate lead
+    if "token" in session:
         return redirect(url_for("departments"))
 
     if request.method == "POST":
@@ -283,14 +256,13 @@ def phone():
                 error="Please enter a valid mobile number and accept the consent box.")
 
         phone_number = ("+" if raw.startswith("+") else "") + digits
-        key = digits[-10:]   # match "9876543210", "+919876543210" as the same person
+        key = digits[-10:]
 
         conn = get_db()
         existing = conn.execute(
             "SELECT * FROM leads WHERE substr(phone, -10) = ? ORDER BY (offer IS NULL), id LIMIT 1",
             (key,)).fetchone()
 
-        # One attempt per phone number: show the earlier offer instead of a new one.
         if existing and existing["offer"]:
             conn.close()
             session["token"] = existing["token"]
@@ -301,7 +273,6 @@ def phone():
             return redirect(url_for("offer"))
 
         if existing:
-            # Started before but never picked a department: reuse that lead.
             token = existing["token"]
             conn.execute(
                 "UPDATE leads SET name = ?, qualification = ?, score = ?, total = ? WHERE id = ?",
@@ -336,7 +307,7 @@ def departments():
 def choose_department():
     if "token" not in session:
         return redirect(url_for("index"))
-    if "offer" in session:  # prevent re-rolling the offer
+    if "offer" in session:
         return redirect(url_for("offer"))
 
     department = request.form.get("department")
@@ -347,8 +318,23 @@ def choose_department():
     conn = get_db()
     conn.execute("UPDATE leads SET department = ?, offer = ? WHERE token = ?",
                  (department, offer, session["token"]))
+    lead = conn.execute("SELECT * FROM leads WHERE token = ?", (session["token"],)).fetchone()
     conn.commit()
     conn.close()
+
+    # Google Sheet-ലേക്ക് ഡാറ്റ അയക്കുന്നു
+    if lead:
+        payload = {
+            "name": lead["name"],
+            "qualification": lead["qualification"],
+            "phone": lead["phone"],
+            "department": department,
+            "score": f"{lead['score']}/{lead['total']} ({offer})"
+        }
+        try:
+            requests.post(GOOGLE_SHEET_URL, json=payload, timeout=5)
+        except Exception as e:
+            print("Google Sheet Error:", e)
 
     session["department"] = department
     session["offer"] = offer
