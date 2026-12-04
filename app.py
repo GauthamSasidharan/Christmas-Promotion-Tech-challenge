@@ -9,19 +9,19 @@ import sqlite3
 
 import requests
 
-GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwShY3hHla6YCPI9TeK3XqiYwHPEVnz9ksl0dvmQNuscEYixCeYw6bkpi56pNX94lkE0Q/exec"
+GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwin4yzVFoqIoXwBUFE1Oh4jYh-YS7hJen1nsrEQzlEQ-XioPwsJRLtk9RDVInk_SirCw/exec"
 
 payload = {
-    "name": name,              
-    "qualification": qualification,
-    "phone": phone,
-    "department": department,
-    "score": score
-}
-try:
-    requests.post(GOOGLE_SHEET_URL, json=payload, timeout=5)
-except Exception as e:
-    print("Google Sheet Error:", e)
+        "name": name,
+        "qualification": qualification,
+        "phone": phone,
+        "department": department,
+        "score": score
+    }
+    try:
+        requests.post(GOOGLE_SHEET_URL, json=payload, timeout=5)
+    except Exception as e:
+        print("Google Sheet Error:", e)
 
 from urllib.parse import quote
 from datetime import datetime
