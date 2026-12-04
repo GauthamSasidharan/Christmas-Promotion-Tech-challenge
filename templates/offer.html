@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Your offer - Christmas Tech Challenge{% endblock %}
+{% block content %}
+<section class="card center">
+  <p class="lead">{% if already_played %}Welcome back, {{ name }}. You have already played, so here is your earlier offer.{% else %}Well played, {{ name }}.{% endif %}</p>
+  <div class="gift-tag">
+    <span class="tag-hole" aria-hidden="true"></span>
+    <p class="tag-dept">{{ department }}</p>
+    <p class="tag-offer">{{ offer }}</p>
+  </div>
+  <p class="lead">Show this screen at the institute to claim it.</p>
+
+  <div class="draw">
+    <h2>Lucky draw</h2>
+    <p>One lucky winner will receive a surprise Christmas gift worth {{ gift_value }}. The winner will be declared on {{ draw_date }}.</p>
+  </div>
+
+  <a class="btn btn-green" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+</section>
+{% endblock %}

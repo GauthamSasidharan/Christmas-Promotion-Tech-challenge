@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Mobile number - Christmas Tech Challenge{% endblock %}
+{% block content %}
+<section class="card">
+  <h1 class="display">Where should we send your offer?</h1>
+  <p class="lead">We use your number only to contact you about your offer and the lucky draw.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="stack">
+    <label for="phone">Mobile number</label>
+    <input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="98765 43210">
+    <label class="check">
+      <input type="checkbox" name="consent" value="1" required>
+      <span>I agree to be contacted by phone, SMS or WhatsApp about this offer and course details.</span>
+    </label>
+    <button type="submit" class="btn">Continue</button>
+  </form>
+</section>
+{% endblock %}

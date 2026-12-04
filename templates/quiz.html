@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Question {{ number }} - Christmas Tech Challenge{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="timer" id="timer" data-seconds="{{ seconds_left }}" data-total="{{ quiz_seconds }}"
+       data-timeup-url="{{ url_for('quiz_timeup') }}">
+    <div class="timer-row">
+      <span>Question {{ number }} of {{ total }}</span>
+      <strong id="timer-text">{{ seconds_left|round|int }}s</strong>
+    </div>
+    <div class="bar"><div id="timer-bar" class="bar-fill"></div></div>
+  </div>
+  <h2 class="question">{{ question.question }}</h2>
+  <form method="post" action="{{ url_for('quiz') }}" class="options">
+    <input type="hidden" name="qid" value="{{ question.id }}">
+    {% for pos, text in question.options %}
+    <button type="submit" name="answer" value="{{ pos }}" class="option">{{ text }}</button>
+    {% endfor %}
+  </form>
+</section>
+{% endblock %}

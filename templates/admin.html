@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Admin - Christmas Tech Challenge{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<section class="card wide">
+  <div class="admin-head">
+    <h1 class="display">Leads ({{ leads|length }})</h1>
+    <a class="btn" href="{{ url_for('export_csv') }}">Download CSV</a>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Qualification</th><th>Phone</th><th>Score</th><th>Department</th><th>Offer</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        {% for l in leads %}
+        <tr>
+          <td>{{ l.id }}</td><td>{{ l.name }}</td><td>{{ l.qualification }}</td><td>{{ l.phone }}</td>
+          <td>{{ l.score }}/{{ l.total }}</td><td>{{ l.department or '-' }}</td><td>{{ l.offer or '-' }}</td><td>{{ l.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No leads yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

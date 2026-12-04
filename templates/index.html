@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1 class="display">Christmas Tech Challenge</h1>
+  <p class="lead">Answer {{ total }} quick tech questions in {{ seconds }} seconds. Light up the tree and unlock your Christmas offer from IPCS GLOBAL Kollam.</p>
+  <form method="post" action="{{ url_for('start') }}" class="stack">
+    <label for="name">Your name</label>
+    <input id="name" name="name" type="text" maxlength="80" required autocomplete="name">
+    <label for="qualification">Your qualification</label>
+    <input id="qualification" name="qualification" type="text" maxlength="80" required placeholder="e.g. B.Tech, Diploma, Plus Two">
+    <button type="submit" class="btn">Start the challenge</button>
+  </form>
+</section>
+{% endblock %}

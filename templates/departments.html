@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Choose a department - Christmas Tech Challenge{% endblock %}
+{% block content %}
+<section class="card">
+  <h1 class="display">Pick your department</h1>
+  <p class="lead">Your offer applies to the department you choose. This choice is final.</p>
+  <form method="post" action="{{ url_for('choose_department') }}" class="options">
+    {% for d in departments %}
+    <button type="submit" name="department" value="{{ d }}" class="option">{{ d }}</button>
+    {% endfor %}
+  </form>
+</section>
+{% endblock %}

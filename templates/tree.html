@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Your tree - Christmas Tech Challenge{% endblock %}
+{% block content %}
+<section class="card center">
+  {% set spots = [(100,74),(74,122),(128,132),(58,182),(142,186)] %}
+  {% set colors = ['#e8b84a','#d8344e','#6cc4ff','#d8344e','#e8b84a'] %}
+  <svg class="tree" viewBox="0 0 200 250" role="img" aria-label="Christmas tree with {{ score }} of {{ total }} lights lit">
+    <polygon points="100,18 62,86 138,86" fill="#1f6b4a"/>
+    <polygon points="100,52 46,138 154,138" fill="#18593d"/>
+    <polygon points="100,92 30,196 170,196" fill="#134a33"/>
+    <rect x="88" y="196" width="24" height="30" rx="2" fill="#6b4226"/>
+    <polygon points="100,2 105,15 119,15 108,23 112,36 100,28 88,36 92,23 81,15 95,15" fill="#e8b84a"/>
+    {% for i in range(5) %}
+    <circle cx="{{ spots[i][0] }}" cy="{{ spots[i][1] }}" r="9"
+            class="bulb {{ 'lit' if i < score else 'unlit' }}"
+            {% if i < score %}fill="{{ colors[i] }}"{% endif %}/>
+    {% endfor %}
+  </svg>
+  <h1 class="display">{{ score }} of {{ total }} lights on</h1>
+  {% if timed_out %}
+    <p class="note">Time ran out, so the tree is lit with the answers you finished.</p>
+  {% endif %}
+  <p class="lead">Enter your mobile number to choose a department and reveal your offer.</p>
+  <a class="btn" href="{{ url_for('phone') }}">Reveal my offer</a>
+</section>
+{% endblock %}
