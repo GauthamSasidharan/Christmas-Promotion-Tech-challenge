@@ -322,7 +322,7 @@ def choose_department():
     conn.commit()
     conn.close()
 
-    # Google Sheet-ലേക്ക് ഡാറ്റ അയക്കുന്നു
+  
     if lead:
         payload = {
             "name": lead["name"],
